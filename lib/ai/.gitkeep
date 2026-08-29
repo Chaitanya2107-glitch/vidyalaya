@@ -1,0 +1,4 @@
+# AI service layer — provider-abstracted.
+# lib/ai/chat.ts             — ChatAIService interface + factory (Phase 4)
+# lib/ai/gamma.ts            — Gamma AI service, server-only (Phase 2)
+# lib/ai/providers/openai.ts — OpenAI concrete implementation (Phase 4)

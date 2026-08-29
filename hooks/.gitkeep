@@ -1,0 +1,4 @@
+# Custom React hooks.
+# useStudentProgress.ts    — TanStack Query hook (Phase 3)
+# useChatSession.ts        — chat session state (Phase 4)
+# useRealtimeProgress.ts   — Supabase Realtime subscriptions (Phase 6)

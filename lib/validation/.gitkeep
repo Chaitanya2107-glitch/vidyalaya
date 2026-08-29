@@ -1,0 +1,3 @@
+# Zod validation schemas.
+# lib/validation/auth.ts    — register/login schemas (Phase 1C)
+# lib/validation/schemas.ts — AI output + API input schemas (Phase 4)

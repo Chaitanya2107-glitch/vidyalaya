@@ -1,0 +1,2 @@
+# Mastery calculation — pure functions, no DB calls.
+# lib/progress/calculator.ts — added in Phase 5.

@@ -1,0 +1,5 @@
+# shadcn/ui components
+#
+# Components are added here via `npx shadcn@latest add <component>`.
+# Do not manually create files in this directory.
+# Added in Phase 1A setup and onwards.

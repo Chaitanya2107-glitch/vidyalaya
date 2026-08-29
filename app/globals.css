@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
+/*
+  Tech Crystals — Global Styles
+  Tailwind v4 CSS-first configuration.
+  Design tokens are defined here and consumed via Tailwind utilities.
+*/
+
 :root {
+  /* Base colours */
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1f2328;
+
+  /* Surface and border */
+  --surface: #f7f8fa;
+  --border: #e5e7eb;
+
+  /* Text */
+  --text-primary: #1f2328;
+  --text-muted: #57606a;
+
+  /* Brand accent (used sparingly) */
+  --accent: #3b82d4;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
+  min-height: 100%;
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
 }
