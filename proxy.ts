@@ -1,21 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getSessionFromRequest } from "@/lib/auth/session";
+import {
+  SESSION_COOKIE,
+  verifySessionToken,
+} from "@/lib/auth/session";
 
 /*
  * Proxy (Next.js 16 middleware) - runs on every matched request.
  *
- * Responsibilities:
- *   1. Redirect unauthenticated users away from protected routes to /login.
- *   2. Redirect authenticated users away from /login and /register to their
- *      role-specific dashboard.
- *   3. Enforce role separation:
- *        /teacher/* - teacher role only; students are redirected to /student/dashboard
- *        /student/* - student role only; teachers are redirected to /teacher/dashboard
- *
- * Session is a signed JWT in an httpOnly cookie (set by loginAction).
+ * Custom JWT auth — NOT Supabase Auth.
+ * Session is a signed JWT in an httpOnly cookie (set by login/register actions).
  */
 export async function proxy(request: NextRequest) {
-  const session = await getSessionFromRequest(request);
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  let session = token ? await verifySessionToken(token) : null;
+  const hasInvalidCookie = Boolean(token && !session);
+
   const { pathname } = request.nextUrl;
 
   const isTeacherRoute = pathname.startsWith("/teacher");
@@ -24,10 +23,17 @@ export async function proxy(request: NextRequest) {
   const isAuthRoute =
     pathname.startsWith("/login") || pathname.startsWith("/register");
 
+  function withClearedSession(response: NextResponse) {
+    if (hasInvalidCookie) {
+      response.cookies.delete(SESSION_COOKIE);
+    }
+    return response;
+  }
+
   if (isProtected && !session) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
+    return withClearedSession(NextResponse.redirect(url));
   }
 
   if (isAuthRoute && session) {
@@ -51,7 +57,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  return withClearedSession(NextResponse.next());
 }
 
 export const config = {

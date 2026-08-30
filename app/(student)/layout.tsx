@@ -9,8 +9,9 @@ export default async function StudentLayout({
 }) {
   const profile = await getProfile();
 
-  if (!profile) redirect("/login");
-  if (profile.role !== "student") redirect("/teacher/dashboard");
+  if (!profile || profile.role !== "student") {
+    redirect("/login");
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface)]">

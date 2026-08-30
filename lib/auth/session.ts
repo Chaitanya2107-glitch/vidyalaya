@@ -12,17 +12,20 @@ export interface SessionPayload {
   role: Role;
 }
 
-function getSecret(): Uint8Array {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) {
-    throw new Error("SESSION_SECRET environment variable is not set.");
-  }
+function getSecret(): Uint8Array | null {
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (!secret) return null;
   return new TextEncoder().encode(secret);
 }
 
 export async function createSessionToken(
   payload: SessionPayload
 ): Promise<string> {
+  const secret = getSecret();
+  if (!secret) {
+    throw new Error("SESSION_SECRET environment variable is not set.");
+  }
+
   return new SignJWT({
     email: payload.email,
     full_name: payload.full_name,
@@ -32,14 +35,17 @@ export async function createSessionToken(
     .setSubject(payload.sub)
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(getSecret());
+    .sign(secret);
 }
 
 export async function verifySessionToken(
   token: string
 ): Promise<SessionPayload | null> {
+  const secret = getSecret();
+  if (!secret) return null;
+
   try {
-    const { payload } = await jwtVerify(token, getSecret());
+    const { payload } = await jwtVerify(token, secret);
     const sub = payload.sub;
     const email = payload.email;
     const full_name = payload.full_name;

@@ -1,88 +1,72 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { setSessionCookie, clearSessionCookie, getSession } from "@/lib/auth/session";
-import type { LoginInput, RegisterInput } from "@/lib/validation/auth";
-import type { Role } from "@/lib/validation/auth";
+import {
+  setSessionCookie,
+  clearSessionCookie,
+  getSession,
+} from "@/lib/auth/session";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { createUser, findUserByEmail } from "@/lib/auth/users";
+import type { LoginInput, RegisterInput, Role } from "@/lib/validation/auth";
 
-const AUTH_API_URL = process.env.AUTH_API_URL ?? "http://localhost:8000";
-
-interface AuthUser {
+async function startSession(user: {
   id: string;
   email: string;
   full_name: string;
   role: Role;
-}
-
-async function callAuthApi<T>(
-  path: string,
-  body: unknown
-): Promise<{ data?: T; error?: string; status: number }> {
-  try {
-    const res = await fetch(`${AUTH_API_URL}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      cache: "no-store",
-    });
-
-    const json = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      const detail =
-        typeof json.detail === "string"
-          ? json.detail
-          : "Something went wrong. Please try again.";
-      return { error: detail, status: res.status };
-    }
-
-    return { data: json as T, status: res.status };
-  } catch {
-    return {
-      error: "Cannot reach the auth service. Is the Python backend running?",
-      status: 503,
-    };
-  }
-}
-
-export async function registerAction(
-  values: RegisterInput
-): Promise<{ error?: string; success?: boolean }> {
-  const result = await callAuthApi<AuthUser>("/auth/register", values);
-
-  if (result.error) {
-    if (result.status === 409) {
-      return { error: "An account with this email already exists. Please sign in." };
-    }
-    return { error: result.error };
-  }
-
-  return { success: true };
-}
-
-export async function loginAction(
-  values: LoginInput
-): Promise<{ error?: string }> {
-  const result = await callAuthApi<AuthUser>("/auth/login", values);
-
-  if (result.error) {
-    if (result.status === 401) {
-      return { error: "Incorrect email or password. Please try again." };
-    }
-    return { error: result.error };
-  }
-
-  const user = result.data!;
+}) {
   await setSessionCookie({
     sub: user.id,
     email: user.email,
     full_name: user.full_name,
     role: user.role,
   });
+}
 
-  const destination =
-    user.role === "teacher" ? "/teacher/dashboard" : "/student/dashboard";
-  redirect(destination);
+function dashboardForRole(role: Role) {
+  return role === "teacher" ? "/teacher/dashboard" : "/student/dashboard";
+}
+
+export async function registerAction(
+  values: RegisterInput
+): Promise<{ error?: string }> {
+  const email = values.email.toLowerCase().trim();
+  const fullName = values.full_name.trim();
+
+  const existing = await findUserByEmail(email);
+  if (existing) {
+    return { error: "An account with this email already exists. Please sign in." };
+  }
+
+  const passwordHash = await hashPassword(values.password);
+  const result = await createUser({
+    email,
+    password_hash: passwordHash,
+    full_name: fullName,
+    role: values.role,
+  });
+
+  if (result.error || !result.user) {
+    return { error: result.error ?? "Could not create account. Please try again." };
+  }
+
+  await startSession(result.user);
+  redirect(dashboardForRole(result.user.role));
+}
+
+export async function loginAction(
+  values: LoginInput
+): Promise<{ error?: string }> {
+  const email = values.email.toLowerCase().trim();
+  const user = await findUserByEmail(email);
+
+  if (!user || !(await verifyPassword(values.password, user.password_hash))) {
+    return { error: "Incorrect email or password. Please try again." };
+  }
+
+  await startSession(user);
+  redirect(dashboardForRole(user.role));
 }
 
 export async function logout() {

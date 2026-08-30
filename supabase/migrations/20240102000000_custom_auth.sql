@@ -2,7 +2,7 @@
 -- Tech Crystals — Migration 002: Custom Auth (no Supabase Auth)
 -- =============================================================================
 -- Replaces auth.users-linked profiles with a self-contained user table.
--- Passwords are hashed by the FastAPI backend (bcrypt) — never stored plaintext.
+-- Passwords are hashed by Next.js server actions (bcrypt) — never stored plaintext.
 -- Run this in Supabase SQL Editor after backing up any test data.
 -- =============================================================================
 
@@ -36,7 +36,7 @@ create table public.profiles (
 );
 
 comment on table public.profiles is
-  'Application users. Passwords are bcrypt hashes set by the FastAPI auth service.';
+  'Application users. Passwords are bcrypt hashes set by Next.js server actions.';
 comment on column public.profiles.password_hash is
   'bcrypt hash only — never store or log plaintext passwords.';
 comment on column public.profiles.email is

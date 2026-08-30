@@ -1,113 +1,159 @@
 # Tech Crystals
 
-An AI-powered personalized learning platform that transforms educational text into presentations and uses an AI learning chatbot to evaluate student understanding and update each student's personal dashboard in real time.
+An AI-powered personalized learning platform. Teachers turn educational text into AI-generated presentations, assign them to students, and an AI chatbot assesses understanding — updating each student's dashboard with real mastery data.
+
+**Repo:** https://github.com/Chaitanya2107-glitch/vidyalaya (branch: `main`)
 
 ---
 
-## Core Product Loop
+## For New Agents — Start Here
+
+Read this section first. It tells you what's done, what's not, and where to pick up.
+
+### Current status (as of last session)
+
+| Phase | Name | Backend | Frontend |
+|-------|------|---------|----------|
+| 1A | Project & UI foundation | Done | Stitch redesign pending |
+| 1B | Database (Supabase Postgres) | Done | — |
+| 1C | Authentication | Done | Stitch redesign pending |
+| 1D | Role-based routing | Done | — |
+| 1E | Dashboard shells | Partial | Stitch redesign pending |
+| 2 (step 1) | Teacher topics (CRUD) | **Done** | Stitch redesign pending |
+| 2 (step 2) | Gamma AI presentations | **Done** | Stitch redesign pending |
+| 3 | Student assignments | Not started | — |
+| 4 | AI learning chatbot | Not started | — |
+| 5 | Learning intelligence | Not started | — |
+| 6 | Real-time dashboard | Not started | — |
+| 7 | Teacher analytics | Not started | — |
+| 8 | Testing & refinement | Not started | — |
+| 9 | UI/UX polish | Not started | Stitch handles this |
+
+### Where to start next (backend)
+
+**Next task: Phase 2, step 3 — Presentation preview & assign to students**
+
+Before building:
+1. Confirm migration `20240104000000_presentations.sql` has been applied in Supabase
+2. Read `app/(teacher)/teacher/presentations/actions.ts` for existing patterns
+3. Add `assignments` table migration (or extend presentations for assignment flow per roadmap)
+4. Wire assign-to-students server action
+5. Student assignment list view (functional stub)
+
+Do **not** build polished UI — functional stubs only. See division of work below.
+
+### Division of work
+
+| Owner | Responsibility |
+|-------|----------------|
+| **Google Stitch** (parallel) | All frontend design — layouts, colors, components, polish |
+| **Backend agent (you)** | Migrations, server actions, validation, auth, API integrations |
+
+- Existing pages are **functional stubs** for testing backend logic
+- Do not spend time on UI polish — Stitch designs will replace stubs
+- Frontend design spec lives in [`FRONTEND-DESIGN-BRIEF.md`](FRONTEND-DESIGN-BRIEF.md)
+
+### Development rules (non-negotiable)
+
+1. Build **phase by phase** — do not skip ahead
+2. **No fake or hardcoded data** — all progress must come from real activity
+3. **No simulation** — no fake timers or mock updates
+4. **AI keys server-side only** — never expose to browser
+5. **AI chatbot tied to content** — not a generic chatbot
+6. **Go slow** — small steps, test each piece, avoid bugs
+7. **Backend focus** — minimal UI wiring only
+
+---
+
+## Product Vision
 
 ```
-Teacher provides educational text
+Teacher creates topic + pastes lesson text
         ↓
-Gamma AI generates presentation
+AI generates presentation (Gamma AI)
         ↓
-Presentation assigned to students
+Teacher assigns to students
         ↓
 Student studies presentation
         ↓
-AI Learning Chatbot assesses understanding
+AI chatbot assesses understanding (topic-specific)
         ↓
-Concept and topic mastery calculated
+Concept/topic mastery calculated
         ↓
-Student dashboard updates in real time
+Student dashboard updates (strengths, weaknesses, recommendations)
         ↓
-Strengths, weaknesses, and recommendations shown
+Teacher sees class + individual analytics
 ```
 
 ---
 
-## Prerequisites
+## Tech Stack
 
-- Node.js 18+
-- npm 9+
-- Python 3.11+
-- A [Supabase](https://supabase.com) account (free tier works) — **database only**, no Supabase Auth
+| Layer | Technology |
+|-------|------------|
+| Framework | Next.js 16 (App Router) |
+| UI | React 19, Tailwind CSS v4 |
+| Auth | Custom — bcrypt + JWT httpOnly cookies (no Supabase Auth) |
+| Database | Supabase Postgres (service role key, server-side only) |
+| Validation | Zod |
+| Forms | react-hook-form |
+| Middleware | `proxy.ts` (Next.js 16 — replaces `middleware.ts`) |
 
----
-
-## Local Setup
-
-### 1. Install dependencies
-
-```bash
-npm install
-cd backend && pip install -r requirements.txt && cd ..
-```
-
-### 2. Create your Supabase project
-
-1. Go to [supabase.com](https://supabase.com) and create a new project
-2. Wait for the project to be provisioned
-
-### 3. Apply the database migrations
-
-1. Open your Supabase project → **SQL Editor**
-2. Run `supabase/migrations/20240101000000_initial_schema.sql` (if starting fresh)
-3. Run `supabase/migrations/20240102000000_custom_auth.sql`
-
-The second migration replaces Supabase Auth with a custom `profiles` table (email + bcrypt password hash).
-
-### 4. Configure environment variables
-
-**Next.js** — copy `.env.example` to `.env.local`:
-
-```bash
-cp .env.example .env.local
-```
-
-```env
-SESSION_SECRET=your-long-random-secret-string
-AUTH_API_URL=http://localhost:8000
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-```
-
-**Python backend** — copy `backend/.env.example` to `backend/.env`:
-
-```bash
-cp backend/.env.example backend/.env
-```
-
-```env
-SUPABASE_URL=https://your-project-id.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-```
-
-Get `SUPABASE_SERVICE_ROLE_KEY` from **Supabase Dashboard → Settings → API**.
-
-> Never commit `.env.local` or `backend/.env`.
-
-### 5. Start both servers
-
-**Terminal 1 — Python auth API:**
-
-```bash
-cd backend
-uvicorn main:app --reload --port 8000
-```
-
-**Terminal 2 — Next.js:**
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000)
+**No Python backend.** Auth was briefly FastAPI, then consolidated into Next.js server actions.
 
 ---
 
-## Creating test users
+## What's Been Built
 
-Go to `/register`, fill in name, email, password, and role. Passwords are hashed with bcrypt by the Python API and stored in Supabase.
+### Authentication
+- Register (`/register`) — name, email, password, role (teacher/student)
+- Login (`/login`) — bcrypt verify, JWT session cookie
+- Logout — clears cookie
+- `proxy.ts` — protects `/teacher/*` and `/student/*`, enforces role separation
+- Session: `lib/auth/session.ts` (jose JWT, 7-day expiry, httpOnly cookie)
+
+### Database tables (applied via SQL migrations)
+
+| Table | Purpose | Migration |
+|-------|---------|-----------|
+| `profiles` | Users — email, password_hash, full_name, role | `20240102000000_custom_auth.sql` |
+| `topics` | Teacher lesson topics — title, subject, content | `20240103000000_topics.sql` |
+| `presentations` | Gamma AI presentations per topic — status, URL | `20240104000000_presentations.sql` |
+
+> Migration `20240101000000_initial_schema.sql` is superseded by `20240102000000_custom_auth.sql`. On a fresh project, run 002, 003, and 004.
+
+### Teacher topics (Phase 2, step 1)
+- `GET /teacher/topics` — list teacher's topics
+- `GET /teacher/topics/new` — create topic form
+- Server actions: `createTopicAction`, `deleteTopicAction`, `getTeacherTopics`
+- Validation: `lib/validation/topic.ts` (title, optional subject, content 20–50k chars)
+- Auth guard: `lib/auth/require-teacher.ts`
+
+### Gamma AI presentations (Phase 2, step 2)
+- `GET /teacher/topics/[id]/presentations` — list + generate presentations for a topic
+- `GET /teacher/presentations/[id]` — preview ready presentation (Gamma iframe)
+- Server actions: `generatePresentationAction`, `getTopicPresentations`, `getPresentationById`
+- Gamma client: `lib/ai/gamma.ts` (server-only, uses `GAMMA_API_KEY`)
+- Validation: `lib/validation/presentation.ts`
+- Status polling: syncs `generating` → `ready`/`failed` on page load via Gamma API
+
+### Dashboards (stubs)
+- `/teacher/dashboard` — shows real topic count, links to topics
+- `/student/dashboard` — empty placeholder cards
+
+### Routes
+
+```
+/                          Landing (redirects if logged in)
+/login                     Login
+/register                  Register
+/teacher/dashboard         Teacher home
+/teacher/topics            Topics list
+/teacher/topics/new        Create topic
+/teacher/topics/[id]/presentations  Topic presentations (generate + list)
+/teacher/presentations/[id]  Presentation preview
+/student/dashboard         Student home
+```
 
 ---
 
@@ -116,73 +162,187 @@ Go to `/register`, fill in name, email, password, and role. Passwords are hashed
 ```
 tech-crystals/
 ├── app/
-│   ├── (auth)/          login, register pages + server actions
-│   ├── (teacher)/       teacher route group — layout + dashboard stub
-│   ├── (student)/       student route group — layout + dashboard stub
-│   ├── globals.css      Tailwind v4 + design tokens
-│   └── layout.tsx       root layout
-├── backend/
-│   ├── main.py          FastAPI auth API (register/login, bcrypt)
-│   └── requirements.txt
+│   ├── (auth)/                 login, register, actions.ts
+│   ├── (teacher)/              teacher layout + routes
+│   │   └── teacher/
+│   │       ├── dashboard/
+│   │       └── topics/         list, new, actions.ts
+│   ├── (student)/              student layout + dashboard
+│   ├── globals.css             design tokens
+│   ├── layout.tsx
+│   └── page.tsx
 ├── components/
-│   └── layout/navbar.tsx
+│   ├── layout/navbar.tsx       minimal stub — Stitch replaces
+│   └── teacher/                delete-topic-button.tsx
 ├── lib/
-│   ├── auth/            JWT session helpers
-│   ├── validation/      auth.ts — Zod schemas
-│   └── utils.ts         cn() utility
-├── types/database.ts    DB type definitions
-├── supabase/migrations/ SQL migration files
-├── proxy.ts             Next.js 16 middleware (JWT session + role routing)
-└── .env.example         required environment variable names
+│   ├── auth/
+│   │   ├── session.ts          JWT create/verify/cookie
+│   │   ├── password.ts         bcrypt hash/verify
+│   │   └── require-teacher.ts  auth guard for teacher actions
+│   ├── supabase/
+│   │   └── admin.ts            service role client (server only)
+│   ├── validation/
+│   │   ├── auth.ts             login/register Zod schemas
+│   │   └── topic.ts            create topic Zod schema
+│   └── utils.ts
+├── supabase/migrations/        SQL files — run manually in Supabase SQL Editor
+├── types/database.ts             TypeScript DB types (manual, match migrations)
+├── proxy.ts                      auth + role routing (Next.js 16)
+├── FRONTEND-DESIGN-BRIEF.md      Stitch design spec — not for backend agent
+├── .env.example
+└── README.md                     this file
 ```
+
+---
+
+## Local Setup
+
+### Prerequisites
+- Node.js 18+
+- npm 9+
+- Supabase account (free tier)
+
+### Steps
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values below
+npm run dev
+```
+
+### Environment variables (`.env.local`)
+
+```env
+SESSION_SECRET=long-random-secret-string
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+Optional (future phases):
+```env
+AI_PROVIDER=openai
+OPENAI_API_KEY=
+GAMMA_API_KEY=
+```
+
+### Database migrations
+
+Run in **Supabase → SQL Editor** in order:
+
+1. `supabase/migrations/20240102000000_custom_auth.sql`
+2. `supabase/migrations/20240103000000_topics.sql`
+3. `supabase/migrations/20240104000000_presentations.sql`
+
+### Test accounts
+
+Register at `/register` as teacher or student. Old Supabase Auth accounts do not work — start fresh.
 
 ---
 
 ## Auth Architecture
 
-- **FastAPI** (`backend/`) — registers users, verifies passwords (bcrypt), writes to Supabase `profiles`
-- **Next.js** — UI, JWT session cookies (`SESSION_SECRET`), role-based routing via `proxy.ts`
-- **Supabase** — Postgres database only; no Supabase Auth
+```
+Browser
+  → Server Action (login/register)
+  → bcrypt verify/hash
+  → Supabase profiles table (service role)
+  → JWT set in httpOnly cookie (SESSION_SECRET)
+
+Every request
+  → proxy.ts reads JWT cookie
+  → redirects unauthenticated users to /login
+  → enforces teacher/student route separation
+
+Server Components / Actions
+  → getSession() or getProfile() from cookie
+  → createAdminClient() for DB queries
+```
+
+**Security notes:**
+- `SUPABASE_SERVICE_ROLE_KEY` and `SESSION_SECRET` never exposed to browser
+- RLS disabled on tables — all access via service role on server
+- Teachers can only access their own topics (checked in server actions)
 
 ---
 
-## Development Phases
+## Database Schema (current)
 
-| Phase | Name | Status |
-|---|---|---|
-| 1A | Project and UI Foundation | ✅ Complete |
-| 1B | Supabase and Database | ✅ Complete |
-| 1C | Authentication | ✅ Complete |
-| 1D | Role-Based Routing and Authorization | ✅ Complete |
-| 1E | Dashboard Shells and Verification | ⏳ Pending |
-| 2 | Text-to-Presentation (Gamma AI) | ⏳ Pending |
-| 3 | Student Learning System | ⏳ Pending |
-| 4 | AI Learning Chatbot | ⏳ Pending |
-| 5 | Learning Intelligence | ⏳ Pending |
-| 6 | Real-Time Dashboard | ⏳ Pending |
-| 7 | Teacher Analytics | ⏳ Pending |
-| 8 | Testing and Refinement | ⏳ Pending |
-| 9 | UI/UX Polish | ⏳ Pending |
+### `profiles`
+```sql
+id            uuid PK
+email         text UNIQUE
+password_hash text          -- bcrypt, never plaintext
+full_name     text
+role          text          -- 'teacher' | 'student'
+created_at    timestamptz
+updated_at    timestamptz
+```
+
+### `topics`
+```sql
+id          uuid PK
+teacher_id  uuid FK → profiles.id
+title       text
+subject     text NULL       -- optional category
+content     text            -- lesson text for Gamma AI
+created_at  timestamptz
+updated_at  timestamptz
+```
+
+### `presentations`
+```sql
+id                   uuid PK
+topic_id             uuid FK → topics.id
+title                text
+status               text          -- 'generating' | 'ready' | 'failed'
+gamma_url            text NULL
+gamma_id             text NULL
+gamma_generation_id  text NULL     -- Gamma API job ID for polling
+error_message        text NULL
+created_at           timestamptz
+updated_at           timestamptz
+```
 
 ---
 
-## Development Rules
+## Known Issues / Manual Steps
 
-- Build phase by phase. Do not implement future phases until the current one is approved.
-- No fake or hardcoded student data anywhere in the application.
-- All progress and mastery data must come from real learning activity.
-- All AI API keys must remain server-side. Never expose them to the browser.
-- The AI chatbot must be tied to specific learning content — not a generic chatbot.
-- Simulation is permanently excluded from this project.
-- Real-time updates must be driven by actual database changes, not fake timers.
+- **Migration must be run manually** in Supabase SQL Editor — no Supabase CLI wired up
+- **`SUPABASE_SERVICE_ROLE_KEY` required** — register/login will fail without it
+- **UI is not final** — Stitch is designing frontend in parallel; do not polish stubs
+- **Migration 001 superseded** — use 002 + 003 on fresh projects
 
 ---
 
-## Available Scripts
+## Scripts
 
 ```bash
-npm run dev      # Start Next.js development server
-npm run build    # Production build (runs TypeScript check)
+npm run dev      # Development server (localhost:3000)
+npm run build    # Production build + TypeScript check
 npm run lint     # ESLint
-npm run start    # Start production server
+npm run start    # Production server
 ```
+
+---
+
+## Phase Roadmap (remaining)
+
+| Phase | What to build |
+|-------|---------------|
+| 2 step 2 | ~~`presentations` table, Gamma AI integration, generate + store URL~~ **Done** |
+| 2 step 3 | Presentation preview, assign to students |
+| 3 | `assignments` table, student assignment list + study view |
+| 4 | `chat_sessions` + `chat_messages`, topic-specific AI tutor |
+| 5 | `concept_mastery` + `student_progress`, mastery scoring |
+| 6 | Real-time dashboard updates (Supabase realtime or polling) |
+| 7 | Teacher analytics — class overview, per-student detail |
+| 8 | End-to-end testing |
+| 9 | UI polish (Stitch) |
+
+---
+
+## Related Files
+
+- [`FRONTEND-DESIGN-BRIEF.md`](FRONTEND-DESIGN-BRIEF.md) — full screen list, design tokens, data contracts for Stitch
+- [`types/database.ts`](types/database.ts) — TypeScript types matching migrations
+- [`AGENTS.md`](AGENTS.md) — Next.js 16 agent notes (auto-generated by `next dev`)

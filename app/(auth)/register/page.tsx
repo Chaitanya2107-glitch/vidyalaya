@@ -18,7 +18,6 @@ const ROLE_LABELS: Record<(typeof VALID_ROLES)[number], string> = {
 
 export default function RegisterPage() {
   const [serverError, setServerError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -30,18 +29,12 @@ export default function RegisterPage() {
 
   async function onSubmit(values: RegisterInput) {
     setServerError(null);
-    setSuccessMessage(null);
 
     const result = await registerAction(values);
 
-    if (result.error) {
+    if (result?.error) {
       setServerError(result.error);
-      return;
     }
-
-    setSuccessMessage(
-      "Account created! You can now sign in with your email and password."
-    );
   }
 
   return (
@@ -65,24 +58,11 @@ export default function RegisterPage() {
           </div>
         )}
 
-        {successMessage && (
-          <div
-            role="status"
-            className="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
-          >
-            {successMessage}{" "}
-            <Link href="/login" className="font-medium underline">
-              Sign in
-            </Link>
-          </div>
-        )}
-
-        {!successMessage && (
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-            className="space-y-4"
-          >
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="space-y-4"
+        >
             <div className="space-y-1">
               <label
                 htmlFor="full_name"
@@ -196,21 +176,18 @@ export default function RegisterPage() {
               className="w-full rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
             >
               {isSubmitting ? "Creating account…" : "Create account"}
-            </button>
-          </form>
-        )}
+          </button>
+        </form>
 
-        {!successMessage && (
-          <p className="text-center text-sm text-[var(--text-muted)]">
+        <p className="text-center text-sm text-[var(--text-muted)]">
             Already have an account?{" "}
             <Link
               href="/login"
               className="font-medium text-[var(--accent)] hover:underline"
             >
               Sign in
-            </Link>
-          </p>
-        )}
+          </Link>
+        </p>
       </div>
     </div>
   );
