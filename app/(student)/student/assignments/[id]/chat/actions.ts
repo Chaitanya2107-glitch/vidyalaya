@@ -103,7 +103,11 @@ export async function sendChatMessageAction(
     return { error: parsed.error.issues[0]?.message ?? "Invalid message." };
   }
 
+<<<<<<< HEAD
   const student = await requireStudent();
+=======
+  await requireStudent();
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
   const supabase = createAdminClient();
 
   const chat = await getChatMessages(parsed.data.sessionId);

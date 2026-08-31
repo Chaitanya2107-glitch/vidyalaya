@@ -30,6 +30,10 @@ export default function ChatInterface({
   sessionStatus,
 }: ChatInterfaceProps) {
   const [messages, setMessages] = useState(initialMessages);
+<<<<<<< HEAD
+=======
+  const [prevInitialMessages, setPrevInitialMessages] = useState(initialMessages);
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -37,9 +41,19 @@ export default function ChatInterface({
   const router = useRouter();
   const isEnded = sessionStatus === "ended";
 
+<<<<<<< HEAD
   useEffect(() => {
     setMessages(initialMessages);
   }, [initialMessages]);
+=======
+  // Resync local message state when fresh data arrives from the server
+  // (e.g. after router.refresh()). Adjusting state during render instead of
+  // in an Effect avoids an extra cascading render.
+  if (initialMessages !== prevInitialMessages) {
+    setPrevInitialMessages(initialMessages);
+    setMessages(initialMessages);
+  }
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });

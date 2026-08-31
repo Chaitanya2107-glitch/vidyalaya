@@ -218,6 +218,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
 
+<<<<<<< HEAD
 Optional (future phases):
 ```env
 AI_PROVIDER=openai
@@ -225,6 +226,18 @@ OPENAI_API_KEY=
 GAMMA_API_KEY=
 ```
 
+=======
+Required for features beyond auth/topics (the rest of the app depends on these):
+```env
+OPENAI_API_KEY=       # AI tutor chat + mastery assessment (lib/ai/tutor.ts)
+GAMMA_API_KEY=        # Presentation generation (lib/ai/gamma.ts)
+```
+
+Without `OPENAI_API_KEY`, the student chat/assessment flow returns an error
+but does not crash. Without `GAMMA_API_KEY`, presentation generation fails
+immediately (topic creation still works).
+
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
 ### Database migrations
 
 Run in **Supabase → SQL Editor** in order:
@@ -232,6 +245,18 @@ Run in **Supabase → SQL Editor** in order:
 1. `supabase/migrations/20240102000000_custom_auth.sql`
 2. `supabase/migrations/20240103000000_topics.sql`
 3. `supabase/migrations/20240104000000_presentations.sql`
+<<<<<<< HEAD
+=======
+4. `supabase/migrations/RUN_ALL_PENDING.sql` — **required.** Creates
+   `assignments`, `chat_sessions`, `chat_messages`, `concept_mastery`, and
+   `student_progress`. Without this, assignments, the AI chatbot, and both
+   progress/analytics dashboards fail with "table not found" errors.
+
+After running migrations, verify everything is wired up:
+```bash
+node scripts/check-setup.mjs
+```
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
 
 ### Test accounts
 
@@ -311,6 +336,10 @@ updated_at           timestamptz
 - **`SUPABASE_SERVICE_ROLE_KEY` required** — register/login will fail without it
 - **UI is not final** — Stitch is designing frontend in parallel; do not polish stubs
 - **Migration 001 superseded** — use 002 + 003 on fresh projects
+<<<<<<< HEAD
+=======
+- **`RUN_ALL_PENDING.sql` required for anything beyond topics/presentations** — assignments, the AI chatbot, and both dashboards depend on the tables it creates (see Local Setup above)
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
 
 ---
 

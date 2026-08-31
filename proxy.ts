@@ -12,7 +12,11 @@ import {
  */
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
+<<<<<<< HEAD
   let session = token ? await verifySessionToken(token) : null;
+=======
+  const session = token ? await verifySessionToken(token) : null;
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
   const hasInvalidCookie = Boolean(token && !session);
 
   const { pathname } = request.nextUrl;

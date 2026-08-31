@@ -21,7 +21,13 @@ export async function getTeacherStudents() {
     id: string;
     status: string;
     student_id: string;
+<<<<<<< HEAD
     student_progress: Array<{ mastery_pct: number }> | null;
+=======
+    // student_progress.assignment_id is UNIQUE, so PostgREST embeds this
+    // as a single to-one object (or null), never an array.
+    student_progress: { mastery_pct: number } | null;
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
   }>;
 
   const studentIds = [...new Set(rows.map((r) => r.student_id))];
@@ -70,7 +76,11 @@ export async function getTeacherStudents() {
     existing.assignments += 1;
     if (row.status === "completed") existing.completed += 1;
 
+<<<<<<< HEAD
     const mastery = row.student_progress?.[0]?.mastery_pct;
+=======
+    const mastery = row.student_progress?.mastery_pct;
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
     if (mastery !== undefined) {
       existing.masteryTotal += mastery;
       existing.masteryCount += 1;
@@ -83,7 +93,18 @@ export async function getTeacherStudents() {
   }
 
   return Array.from(studentMap.values())
+<<<<<<< HEAD
     .map(({ masteryTotal: _t, masteryCount: _c, ...rest }) => rest)
+=======
+    .map((s) => ({
+      id: s.id,
+      full_name: s.full_name,
+      email: s.email,
+      assignments: s.assignments,
+      completed: s.completed,
+      avg_mastery: s.avg_mastery,
+    }))
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
     .sort((a, b) => a.full_name.localeCompare(b.full_name));
 }
 
@@ -209,14 +230,24 @@ export async function getClassAnalytics() {
     id: string;
     status: string;
     student_id: string;
+<<<<<<< HEAD
     student_progress: Array<{ mastery_pct: number }> | null;
+=======
+    // student_progress.assignment_id is UNIQUE, so PostgREST embeds this
+    // as a single to-one object (or null), never an array.
+    student_progress: { mastery_pct: number } | null;
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
   }>;
 
   const total = rows.length;
   const completed = rows.filter((r) => r.status === "completed").length;
   const inProgress = rows.filter((r) => r.status === "in_progress").length;
   const masteryScores = rows
+<<<<<<< HEAD
     .map((r) => r.student_progress?.[0]?.mastery_pct)
+=======
+    .map((r) => r.student_progress?.mastery_pct)
+>>>>>>> fa9b270 (Fix mastery avg bug, lint errors, and README migration docs)
     .filter((s): s is number => s !== undefined && s !== null);
 
   const avgMastery =
